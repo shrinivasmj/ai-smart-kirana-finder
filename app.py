@@ -1,0 +1,70 @@
+import os
+
+from dotenv import load_dotenv
+
+load_dotenv(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env"))
+
+from flask import Flask, jsonify, redirect, render_template, session, url_for
+
+from config import Config
+from routes.chat_routes import chat_bp
+from routes.route_routes import route_bp
+from routes.shop_routes import shop_bp
+from routes.auth_routes import auth_bp
+from services.auth_service import init_auth_database
+
+
+def create_app(config_class=Config):
+    app = Flask(__name__)
+    app.config.from_object(config_class)
+    app.secret_key = app.config["SECRET_KEY"]
+    app.config.setdefault("SESSION_COOKIE_HTTPONLY", True)
+    app.config.setdefault("SESSION_COOKIE_SAMESITE", "Lax")
+
+    app.register_blueprint(shop_bp)
+    app.register_blueprint(route_bp)
+    app.register_blueprint(chat_bp)
+    app.register_blueprint(auth_bp)
+    init_auth_database(app)
+
+    @app.get("/")
+    def landing():
+        return render_template("landing.html")
+
+    @app.get("/app")
+    def index():
+        if not session.get("user_id") and not session.get("demo_mode"):
+            return redirect(url_for("auth.login", next="/app"))
+        return render_template("index.html")
+
+    @app.get("/api/health")
+    def health():
+        return jsonify(
+            {
+                "success": True,
+                "status": "ok",
+                "groq_configured": bool(app.config["GROQ_API_KEY"]),
+                "geoapify_configured": bool(app.config["GEOAPIFY_API_KEY"]),
+            }
+        )
+
+    @app.errorhandler(404)
+    def not_found(_error):
+        return jsonify({"success": False, "error": "Not found"}), 404
+
+    @app.errorhandler(413)
+    def request_too_large(_error):
+        return jsonify({"success": False, "error": "Request body is too large"}), 413
+
+    return app
+
+
+app = create_app()
+
+
+if __name__ == "__main__":
+    app.run(
+        host=os.getenv("HOST", "127.0.0.1"),
+        port=int(os.getenv("PORT", "5000")),
+        debug=os.getenv("FLASK_DEBUG", "0") == "1",
+    )

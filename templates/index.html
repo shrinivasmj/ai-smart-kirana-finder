@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#2563EB">
+  <title>AI Smart Kirana Finder</title>
+  <link rel="preconnect" href="https://unpkg.com">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 40 40"><path d="M20 35s10-9.2 10-18A10 10 0 1 0 10 17c0 8.8 10 18 10 18Z"/><path d="M14 16.5h12v8H14z"/><path d="M16.5 16.5v-3h7v3M16.5 20h7M20 20v4.5"/></svg>
+      </span>
+      <div>
+        <h1>AI Smart Kirana Finder</h1>
+        <p>Find nearby local grocery shops</p>
+      </div>
+    </div>
+    <div class="account-actions">
+      <span class="privacy-badge">Location is used only for search</span>
+      {% if session.get("demo_mode") %}
+        <span class="privacy-badge">Demo mode</span>
+      {% elif session.get("user_name") %}
+        <span class="privacy-badge">{{ session.get("user_name") }}</span>
+      {% endif %}
+      <a class="text-button" href="{{ url_for('auth.logout') }}">Log out</a>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <section class="left-panel" aria-label="Search and nearby shops">
+      <div class="search-card">
+        <button id="find-shops-button" class="primary-button" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m16 16 5 5M11 8v6M8 11h6"/></svg>
+          <span>Find Nearby Kirana Shops</span>
+        </button>
+
+        <div class="search-controls">
+          <label for="radius-select">Search radius</label>
+          <select id="radius-select">
+            <option value="500">500 metres</option>
+            <option value="1000">1 kilometre</option>
+            <option value="1500" selected>1.5 kilometres</option>
+            <option value="3000">3 kilometres</option>
+            <option value="5000">5 kilometres</option>
+            <option value="10000">10 kilometres</option>
+            <option value="custom">Enter custom distance</option>
+          </select>
+        </div>
+
+        <div id="custom-radius-panel" class="custom-radius hidden">
+          <label for="custom-radius-value">Custom distance</label>
+          <div class="custom-radius-input">
+            <input id="custom-radius-value" type="number" min="100" step="any"
+                   inputmode="decimal" placeholder="e.g. 750" aria-describedby="custom-radius-help">
+            <select id="custom-radius-unit" aria-label="Custom distance unit">
+              <option value="meters">Metres</option>
+              <option value="kilometers">Kilometres</option>
+            </select>
+          </div>
+          <small id="custom-radius-help">Enter 100 metres to 10 kilometres.</small>
+        </div>
+
+        <div class="search-controls">
+          <label for="category-select">Shop category</label>
+          <select id="category-select">
+            <option value="all">All categories</option>
+            <option value="convenience">Convenience</option>
+            <option value="supermarket">Supermarket</option>
+            <option value="grocery">Grocery</option>
+            <option value="general">General</option>
+          </select>
+        </div>
+
+        <p id="location-status" class="status-text" role="status" aria-live="polite">
+          Location not requested. Press the button to begin.
+        </p>
+        <button id="retry-location-button" class="text-button hidden" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6M20 4v7h-7"/></svg>
+          Retry location
+        </button>
+        <button id="show-manual-button" class="text-button hidden" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s6-5.6 6-11a6 6 0 1 0-12 0c0 5.4 6 11 6 11Z"/><circle cx="12" cy="10" r="2"/></svg>
+          Enter coordinates manually
+        </button>
+
+        <form id="manual-location-form" class="manual-location hidden">
+          <label>Latitude
+            <input id="manual-latitude" type="number" min="-90" max="90" step="any" placeholder="12.9716">
+          </label>
+          <label>Longitude
+            <input id="manual-longitude" type="number" min="-180" max="180" step="any" placeholder="77.5946">
+          </label>
+          <button class="secondary-button" type="submit">Use this location</button>
+        </form>
+      </div>
+
+      <div class="results-header">
+        <div>
+          <h2>Nearby shops</h2>
+          <p id="results-summary">Search to see results</p>
+          <p class="data-attribution">Places: Geoapify · OpenStreetMap</p>
+        </div>
+        <button id="refresh-button" class="icon-button hidden" type="button"
+                aria-label="Refresh nearby search" title="Refresh nearby search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6M20 4v7h-7"/></svg>
+        </button>
+      </div>
+
+      <div id="results-list" class="results-list" aria-live="polite">
+        <div class="empty-state">
+          <div class="empty-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 21s6-5.6 6-11a6 6 0 1 0-12 0c0 5.4 6 11 6 11Z"/><circle cx="12" cy="10" r="2"/></svg>
+          </div>
+          <p>Nearby mapped shops will appear here.</p>
+          <small>Map data may be incomplete.</small>
+        </div>
+      </div>
+    </section>
+
+    <section class="right-panel">
+      <div class="map-section">
+        <div id="map" aria-label="Map of your location and nearby shops"></div>
+      </div>
+
+      <aside class="chat-panel" aria-label="AI assistant">
+        <div class="chat-header">
+          <div class="assistant-profile">
+            <span class="assistant-avatar" aria-hidden="true">S</span>
+            <div>
+              <strong>Sahana</strong>
+              <span><i class="chat-status-dot"></i> AI shopping assistant</span>
+            </div>
+          </div>
+          <button id="clear-chat-button" class="chat-clear" type="button" title="Clear conversation" aria-label="Clear conversation">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V3h8v3M19 6l-1 15H6L5 6M10 10v7M14 10v7"/></svg>
+          </button>
+        </div>
+        <div id="chat-messages" class="chat-messages" aria-live="polite">
+          <div class="chat-row assistant">
+            <span class="message-avatar" aria-hidden="true">S</span>
+            <div class="chat-message assistant">
+              Hi, I’m Sahana. Ask me to find the closest shop, compare results, or explain route details.
+            </div>
+          </div>
+        </div>
+        <div class="chat-prompts">
+          <button type="button" data-prompt="Which shop is closest?">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s6-5.6 6-11a6 6 0 1 0-12 0c0 5.4 6 11 6 11Z"/></svg>
+            Closest shop
+          </button>
+          <button type="button" data-prompt="Which shops are within 500 metres?">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>
+            Within 500 m
+          </button>
+        </div>
+        <form id="chat-form" class="chat-form">
+          <label class="sr-only" for="chat-input">Message the AI assistant</label>
+          <input id="chat-input" type="text" maxlength="500"
+                 placeholder="Ask about the nearby shops…" autocomplete="off">
+          <button type="submit" aria-label="Send message">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4 20-7Z"/><path d="M22 2 11 13"/></svg>
+          </button>
+        </form>
+      </aside>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden" role="alert"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="{{ url_for('static', filename='js/map.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/location.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/chatbot.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

@@ -1,8 +1,13 @@
 import os
+import tomllib
 
-from dotenv import load_dotenv
-
-load_dotenv(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env"))
+env_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env")
+if os.path.exists(env_path):
+    with open(env_path, "rb") as env_file:
+        for key, value in tomllib.load(env_file).items():
+            if not isinstance(value, str):
+                raise TypeError(f"Expected a string value for {key} in .env")
+            os.environ.setdefault(key, value)
 
 from flask import Flask, jsonify, redirect, render_template, session, url_for
 

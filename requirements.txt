@@ -1,5 +1,8 @@
 Flask
 requests
 groq
-python-dotenv
 pytest
+streamlit
+folium
+streamlit-folium
+streamlit-geolocation

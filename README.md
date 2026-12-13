@@ -1,5 +1,9 @@
 # AI Smart Kirana Finder
 
+
+🚀 **Live Website:** [Open AI Smart Kirana Finder](https://ai-smart-kirana-finder-shrinivasmj.onrender.com/)
+
+
 A Flask application for finding nearby grocery shops through Geoapify Places,
 drawing routes with OSRM, and asking a Groq-powered assistant about the current
 search results. The dashboard uses Leaflet.

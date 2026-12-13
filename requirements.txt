@@ -2,7 +2,3 @@ Flask
 requests
 groq
 pytest
-streamlit
-folium
-streamlit-folium
-streamlit-geolocation

@@ -499,7 +499,7 @@ Keep answers clear, concise, and useful.
   Python                  Application logic and   Backend
                           API integration         
 
-  Streamlit or Flask      Web application         Application layer
+  Flask                   Web application         Application layer
                           framework               
   -----------------------------------------------------------------------
 
@@ -692,7 +692,7 @@ with a model currently available to the project in the Groq console.
   Layer                       Recommended technology
   --------------------------- ---------------------------------------------
   Programming language        Python
-  Web framework               Flask, or Streamlit for a simpler prototype
+  Web framework               Flask
   Frontend                    HTML, CSS, JavaScript
   Map                         Leaflet.js
   Map data and tiles          OpenStreetMap
@@ -704,11 +704,8 @@ with a model currently available to the project in the Groq console.
   Environment configuration   `python-dotenv`
   Data exchange               JSON
 
-**Framework recommendation:** Flask is a good choice if the project
-needs a custom website with JavaScript geolocation and Leaflet.
-Streamlit can reduce frontend work for a quick demonstration, but
-integrating a fully customised Leaflet map and browser geolocation may
-require additional components.
+**Framework recommendation:** Flask is used for the custom website, JavaScript
+geolocation, and Leaflet map.
 
 ------------------------------------------------------------------------
 

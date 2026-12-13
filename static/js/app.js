@@ -345,7 +345,7 @@
     elements.customRadiusValue.placeholder = isKilometres ? "e.g. 2.5" : "e.g. 750";
   });
   elements.showManual.addEventListener("click", () => {
-    elements.manualForm.classList.toggle("hidden");
+    elements.manualForm.classList.remove("hidden");
   });
 
   elements.manualForm.addEventListener("submit", (event) => {

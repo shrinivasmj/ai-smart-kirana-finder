@@ -1,17 +1,15 @@
 # AI Smart Kirana Finder
 
-A Flask application with a Streamlit entry point for finding nearby grocery
-shops through Geoapify Places, drawing routes with OSRM, and asking a
-Groq-powered assistant about the current search results. The Flask interface
-uses Leaflet; the Streamlit interface uses Folium and is suitable for
-Streamlit Community Cloud.
+A Flask application for finding nearby grocery shops through Geoapify Places,
+drawing routes with OSRM, and asking a Groq-powered assistant about the current
+search results. The dashboard uses Leaflet.
 
 ## Features
 
 - Browser geolocation with manual coordinate fallback
 - Nearby grocery search through the Geoapify Places API
 - Haversine distance calculation and nearest-first sorting
-- Interactive shop map with Leaflet (Flask) or Folium (Streamlit)
+- Interactive shop map with Leaflet
 - OSRM driving route geometry, distance and duration
 - Grounded Groq chatbot for result explanations and deterministic filtering
 
@@ -35,30 +33,14 @@ Streamlit Community Cloud.
    GROQ_MODEL = "openai/gpt-oss-20b"
    ```
 
-3. Run the existing Flask application locally:
+3. Run the Flask application locally:
 
    ```bash
    python app.py
    ```
 
-   Or run the Streamlit version:
-
-   ```bash
-   streamlit run streamlit_app.py
-   ```
-
-4. To deploy on Streamlit Community Cloud, select `streamlit_app.py` as the
-   app's main file. Add `GEOAPIFY_API_KEY` and, optionally, `GROQ_API_KEY` and
-   `GROQ_MODEL` to the app's **Settings → Secrets** as TOML string values:
-
-   ```toml
-   GEOAPIFY_API_KEY = "your_geoapify_key"
-   GROQ_API_KEY = "your_groq_key"
-   GROQ_MODEL = "openai/gpt-oss-20b"
-   ```
-
-   The deployed SQLite account database uses the app's local filesystem and
-   may not persist across redeployments or restarts.
+4. Open `http://localhost:5000/` and choose the demo or log in. The dashboard
+   remains available at `http://localhost:5000/app`.
 
 ## API endpoints
 
@@ -71,8 +53,7 @@ Streamlit Community Cloud.
 
 Search results and precise locations are kept in temporary session state and
 are not stored in the account database. Account details and password hashes
-are stored in SQLite; on Streamlit Community Cloud, that local database may
-not persist across restarts. Precise locations are sent only to the services
-needed for search and routing. Nearby-shop search uses Geoapify Places; route
-requests use OSRM. The Groq chat request receives shop names, categories,
-distances and route summary details, not the user's coordinates.
+are stored in SQLite. Precise locations are sent only to the services needed
+for search and routing. Nearby-shop search uses Geoapify Places; route requests
+use OSRM. The Groq chat request receives shop names, categories, distances and
+route summary details, not the user's coordinates.

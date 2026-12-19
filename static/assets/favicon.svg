@@ -3,8 +3,8 @@
      height="40"
      xmlns="http://www.w3.org/2000/svg">
 
-    White Background
-    <rect width="40" height="40" fill="#FFFFFF"/>
+    <!-- White Background
+    <rect width="40" height="40" fill="#FFFFFF"/> -->
 
     <!-- Blue Location & Grocery Icon -->
     <g fill="none"

@@ -1,5 +1,6 @@
 import os
 import tomllib
+from flask import Response
 
 env_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env")
 if os.path.exists(env_path):
@@ -73,3 +74,30 @@ if __name__ == "__main__":
         port=int(os.getenv("PORT", "5000")),
         debug=os.getenv("FLASK_DEBUG", "0") == "1",
     )
+
+
+# Google Search Engine Sitemap and Robots
+
+BASE_URL = "https://ai-smart-kirana-finder-shrinivasmj.onrender.com"
+
+
+@app.route("/sitemap.xml")
+def sitemap():
+    xml_content = f"""<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+    <url>
+        <loc>{BASE_URL}/</loc>
+    </url>
+</urlset>
+"""
+    return Response(xml_content, mimetype="application/xml")
+
+
+@app.route("/robots.txt")
+def robots():
+    robots_content = f"""User-agent: *
+Allow: /
+
+Sitemap: {BASE_URL}/sitemap.xml
+"""
+    return Response(robots_content, mimetype="text/plain")
